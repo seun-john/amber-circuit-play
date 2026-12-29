@@ -1,0 +1,217 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <link rel="icon" type="image/svg+xml" href="./favicon.svg" />
+    <meta
+      name="viewport"
+      content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover"
+    />
+    <meta name="theme-color" content="#1E2430" />
+    <meta name="mobile-web-app-capable" content="yes" />
+    <title>Amber Circuit — Arcade Racing</title>
+    <script type="module" crossorigin src="./index-D0cTCuXF.js"></script>
+    <link rel="stylesheet" crossorigin href="./index-BW5RK5KS.css">
+  </head>
+  <body>
+    <canvas id="renderCanvas" touch-action="none"></canvas>
+
+    <div id="ui-root">
+      <!-- ============================ LOADING ========================== -->
+      <section id="screen-loading" class="screen">
+        <div class="brand">
+          <h1 class="brand-title">AMBER<span>CIRCUIT</span></h1>
+        </div>
+        <div class="loader-bar"><i></i></div>
+        <p class="loader-note">Building circuit…</p>
+      </section>
+
+      <!-- ============================= MAIN ============================ -->
+      <section id="screen-main" class="screen hidden">
+        <div class="brand">
+          <h1 class="brand-title">AMBER<span>CIRCUIT</span></h1>
+          <p class="brand-sub">Arcade street racing</p>
+        </div>
+
+        <div class="stack">
+          <button class="btn btn-primary" id="btn-race">Start Race</button>
+          <button class="btn" id="btn-settings">Settings</button>
+        </div>
+
+        <p class="hint">
+          <b>WASD</b> or <b>arrows</b> to drive · <b>Space</b> handbrake ·
+          <b>E</b> boost · <b>R</b> respawn · <b>P</b> pause<br />
+          <b>C</b> change camera · <b>V</b> recentre · <b>drag</b> to look around ·
+          <b>scroll</b> to zoom
+        </p>
+      </section>
+
+      <!-- ============================ TRACKS =========================== -->
+      <section id="screen-track" class="screen hidden">
+        <h2 class="screen-title">Choose a circuit</h2>
+        <div id="track-grid" class="card-grid"></div>
+        <button class="btn btn-ghost" data-back="screen-main">Back</button>
+      </section>
+
+      <!-- ============================ SETUP ============================ -->
+      <section id="screen-setup" class="screen hidden">
+        <h2 class="screen-title">Race setup</h2>
+
+        <div class="setup-block">
+          <label>Livery</label>
+          <div id="livery-row" class="swatch-row"></div>
+        </div>
+
+        <div class="setup-block">
+          <label>Opponents</label>
+          <div class="segmented" id="opponent-row">
+            <button data-value="0">Solo</button>
+            <button data-value="2">2</button>
+            <button data-value="3" class="active">3</button>
+            <button data-value="5">5</button>
+          </div>
+        </div>
+
+        <div class="setup-block">
+          <label>Difficulty</label>
+          <div class="segmented" id="difficulty-row">
+            <button data-value="rookie">Rookie</button>
+            <button data-value="pro" class="active">Pro</button>
+            <button data-value="ace">Ace</button>
+          </div>
+        </div>
+
+        <div class="setup-block">
+          <label>Laps</label>
+          <div class="segmented" id="laps-row">
+            <button data-value="2">2</button>
+            <button data-value="3" class="active">3</button>
+            <button data-value="5">5</button>
+          </div>
+        </div>
+
+        <div class="row">
+          <button class="btn btn-ghost" data-back="screen-track">Back</button>
+          <button class="btn btn-primary" id="btn-go">To the grid</button>
+        </div>
+      </section>
+
+      <!-- =========================== SETTINGS ========================== -->
+      <section id="screen-settings" class="screen hidden">
+        <h2 class="screen-title">Settings</h2>
+
+        <div class="setup-block">
+          <label>Graphics</label>
+          <div class="segmented" id="quality-row">
+            <button data-value="low">Low</button>
+            <button data-value="medium">Medium</button>
+            <button data-value="high" class="active">High</button>
+          </div>
+        </div>
+
+        <div class="setup-block">
+          <label>Audio</label>
+          <div class="segmented" id="audio-row">
+            <button data-value="on" class="active">On</button>
+            <button data-value="off">Muted</button>
+          </div>
+        </div>
+
+        <button class="btn btn-ghost" data-back="screen-main">Back</button>
+      </section>
+
+      <!-- ============================== HUD ============================ -->
+      <div id="hud" class="hidden">
+        <div class="hud-corner hud-tl">
+          <div class="chip">
+            <span class="chip-label">Lap</span>
+            <span class="chip-value" id="hud-lap">1/3</span>
+          </div>
+          <div class="chip">
+            <span class="chip-label">Pos</span>
+            <span class="chip-value" id="hud-pos">1/4</span>
+          </div>
+        </div>
+
+        <div class="hud-corner hud-tr">
+          <div class="timer" id="hud-time">0:00.00</div>
+          <div class="timer-sub">
+            Best <span id="hud-best">--:--.--</span>
+          </div>
+          <div class="timer-sub hidden" id="hud-deadline"></div>
+          <canvas id="minimap" width="164" height="164"></canvas>
+        </div>
+
+        <div class="hud-corner hud-bl">
+          <canvas id="speedo" width="200" height="200"></canvas>
+        </div>
+
+        <div class="hud-centre">
+          <div id="drift-popup" class="drift-popup"></div>
+          <div id="lap-flash" class="lap-flash"></div>
+          <div id="warn-wrongway" class="warning hidden">WRONG WAY</div>
+        </div>
+
+        <div class="boost-wrap">
+          <div class="boost-label">BOOST</div>
+          <div class="boost-track"><i id="boost-fill"></i></div>
+        </div>
+
+        <div class="hud-buttons">
+          <button id="btn-camera" class="icon-btn" title="Change camera (C)">CAM</button>
+          <button id="btn-pause" class="icon-btn" title="Pause (P)">II</button>
+        </div>
+        <div id="camera-label" class="camera-label"></div>
+      </div>
+
+      <!-- ========================= TOUCH CONTROLS ====================== -->
+      <div id="touch-controls" class="hidden">
+        <div id="touch-steering-zone"><div id="steering-thumb"></div></div>
+        <div id="touch-pedals">
+          <button id="btn-drift" class="pedal pedal-small">DRIFT</button>
+          <button id="btn-brake" class="pedal pedal-small">BRAKE</button>
+          <button id="btn-accelerate" class="pedal pedal-go">GO</button>
+        </div>
+        <button id="btn-boost" class="pedal pedal-boost">BOOST</button>
+      </div>
+
+      <!-- =========================== COUNTDOWN ========================= -->
+      <div id="countdown" class="hidden"><span id="countdown-text">3</span></div>
+
+      <!-- ============================ PAUSE ============================ -->
+      <section id="screen-pause" class="screen overlay hidden">
+        <h2 class="screen-title">Paused</h2>
+        <div class="stack">
+          <button class="btn btn-primary" id="btn-resume">Resume</button>
+          <button class="btn" id="btn-restart">Restart race</button>
+          <button class="btn btn-ghost" id="btn-quit">Quit to menu</button>
+        </div>
+      </section>
+
+      <!-- =========================== RESULTS =========================== -->
+      <section id="screen-results" class="screen overlay hidden">
+        <h2 class="screen-title" id="results-title">Race complete</h2>
+        <div class="results-headline">
+          <div class="results-place" id="results-place">1st</div>
+          <div class="results-meta">
+            <div>Total <b id="results-total">0:00.00</b></div>
+            <div>Best lap <b id="results-best">0:00.00</b></div>
+            <div>Drift <b id="results-drift">0</b></div>
+          </div>
+        </div>
+        <div class="results-records" id="results-records"></div>
+        <table class="standings">
+          <thead>
+            <tr><th>#</th><th>Driver</th><th>Gap</th></tr>
+          </thead>
+          <tbody id="results-rows"></tbody>
+        </table>
+        <div class="row">
+          <button class="btn btn-primary" id="btn-again">Race again</button>
+          <button class="btn btn-ghost" id="btn-results-menu">Menu</button>
+        </div>
+      </section>
+    </div>
+
+  </body>
+</html>
